@@ -11,6 +11,50 @@ struct Marksheet {
     vector<vector<string>> rows;    // one list of values per student
 };
 
+void printMarksheet(const Marksheet& sheet, const string& sheetName, ofstream& outFile) 
+    // error handling: check if marksheet exists and name matches
+    if (sheet.name.empty() || sheet.name != sheetName) {
+        cout << "Error: Marksheet '" << sheetName << "' not found." << endl;
+        if (outFile.is_open()) {
+            outFile << "Error: Marksheet '" << sheetName << "' not found." << endl;
+        }
+        return;
+    }
+
+    // 1. screen only: column letters (-, A, B, C, ...)
+    cout << "-";
+    for (size_t i = 0; i < sheet.columnNames.size(); i++) {
+        cout << "," << static_cast<char>('A' + i);
+    }
+    cout << endl;
+
+    // 2. screen and file: column header names (Screen has "0,", file does not)
+    cout <<"0";
+    for (size_t i = 0; i < sheet.columnNames.size(); i++) {
+        cout << "," << sheet.columnNames[i];
+        if (outFile.is_open()) {
+            outFile << sheet.columnNames[i];
+            if (i + 1 < sheet.columnNames.size()) outFile << ",";
+        }
+    }
+    cout << endl;
+    if (outFile.is_open()) outFile << endl;
+
+    // 3. screen and file: student rows (screen has "1,", "2,", ..., file does not)
+    for (size_t r = 0; r < sheet.rows.size(); r++) {
+        cout << (r + 1);
+        for (size_t c = 0; c < sheet.rows[r].size(); c++) {
+            cout << "," << sheet.rows[r][c];
+            if (outFile.is_open()) {
+                outFile << sheet.rows[r][c];
+                if (c + 1 < sheet.rows[r].size()) outFile << ",";
+            }
+        }
+        cout << endl; 
+        if (outFile.is_open()) outFile << endl; 
+    
+    }
+
 int main() {
     ifstream inFile("fileInput.ms");
 
@@ -40,7 +84,17 @@ int main() {
 
         if (order.back() == ';') {
             if (order.find("PRINT ") == 0) {
-                cout << "[found PRINT]" << endl;
+                // extract the marksheet name between "PRINT " (index 6) and the semicolon ';'
+                string targetName = order.substr(6, order.size() -7); // 6 is the length of "PRINT ", -7 to exclude "PRINT " and ';'
+
+                // trim any accidental whitespace from the extracted name
+                size_t first = targetName.find_first_not_of(" \t");
+                size_t last = targetName.find_last_not_of(" \t");
+                if (first != string::npos) {
+                    targetName = targetName.substr(first, last - first + 1);
+                }
+
+                printMarksheet(sheet, targetName, outFile);
             }
 
             else if (order.find("INSERT INTO ") == 0) {
