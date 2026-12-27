@@ -73,6 +73,24 @@ int main() {
 
             else if (order.find("CREATE MARKSHEET ") == 0) {
                 cout << "[found CREATE MARKSHEET]" << endl;
+                size_t start = order.find('(');
+                sheet.name = order.substr(17,  start- 17);
+                cout << "[name: " << sheet.name << "]" << endl;
+                size_t open = order.find('{');
+                size_t close = order.find('}');
+                string list = order.substr(open + 1, close - open - 1);
+                cout << "[list: " << list << "]" << endl;
+                stringstream columns(list);
+                string column;
+                while (getline(columns, column, ',')) {
+                    cout << "[column: " << column << "]" << endl;
+                    size_t colon = column.find(':');
+                    string colName = column.substr(1, colon - 2);
+                    string colType = column.substr(colon + 2, column.size() - colon - 3);
+                    sheet.columnNames.push_back(colName);
+                    sheet.columnTypes.push_back(colType);
+                    cout << "[" << colName << " | " << colType << "]" << endl;
+                }
             }
 
             else if (order.find("CREATE FILE ") == 0) {
