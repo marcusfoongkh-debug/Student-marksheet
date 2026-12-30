@@ -104,52 +104,45 @@ int main() {
             }
 
             else if (order.find("INSERT INTO ") == 0) {
-                cout << "[found INSERT]" << endl;
                 size_t open = order.find('[');
                 size_t close = order.find(']');
                 string values = order.substr(open + 1, close - open - 1);
-                cout << "[values: " << values << "]" << endl;
                 stringstream parts(values);
                 string item;           // one value
                 vector<string> row;    // all the values of one student
                 while (getline(parts, item, ',')) {
+                    item.erase(0, item.find_first_not_of(" \t"));
+                    item.erase(item.find_last_not_of(" \t") + 1);
                     if (item.front() == '"') {
                         item = item.substr(1, item.size() - 2);
                     }
                     row.push_back(item);
                 }
-                cout << "[count: " << row.size() << "]" << endl;
                 size_t locPos = order.find("LOC ");
                 int loc = stoi(order.substr(locPos + 4));
-                cout << "[loc: " << loc << "]" << endl;
 
-                if (loc >= 1 && loc <= sheet.rows.size() + 1) {
+                if (loc >= 1 && loc <= (int)sheet.rows.size() + 1) {
                     sheet.rows.insert(sheet.rows.begin() + loc - 1, row);
-                    cout << "[rows: " << sheet.rows.size() << "]" << endl;
                 } else {
                     cout << "Error: LOC out of range" << endl;
                 }
             }
 
             else if (order.find("CREATE MARKSHEET ") == 0) {
-                cout << "[found CREATE MARKSHEET]" << endl;
                 size_t start = order.find('(');
                 sheet.name = order.substr(17,  start- 17);
-                cout << "[name: " << sheet.name << "]" << endl;
+                sheet.name.erase(sheet.name.find_last_not_of(" \t") + 1);
                 size_t open = order.find('{');
                 size_t close = order.find('}');
                 string list = order.substr(open + 1, close - open - 1);
-                cout << "[list: " << list << "]" << endl;
                 stringstream columns(list);
                 string column;
                 while (getline(columns, column, ',')) {
-                    cout << "[column: " << column << "]" << endl;
                     size_t colon = column.find(':');
                     string colName = column.substr(1, colon - 2);
                     string colType = column.substr(colon + 2, column.size() - colon - 3);
                     sheet.columnNames.push_back(colName);
                     sheet.columnTypes.push_back(colType);
-                    cout << "[" << colName << " | " << colType << "]" << endl;
                 }
             }
 
