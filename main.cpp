@@ -79,9 +79,11 @@ int main() {
         if (order.empty()) {       // nothing collected yet = first line
             cout << "> ";
             // TODO 1: if outFile is open, write "> " to outFile
+            if (outFile.is_open()) outFile << "> ";
         }
         cout << line << endl;
         // TODO 2: if outFile is open, write line to outFile
+        if (outFile.is_open()) outFile << line << endl;
 
         order += line;            // add this line to the order
 
@@ -156,16 +158,23 @@ int main() {
                 // TODO 4: remove the semicolon using pop_back()
                 // TODO 5: open outFile with that name
                 // TODO 6: if it did not open, print an error; else write "> " and order to outFile
+                string fileName = order.substr(12);
+            fileName.pop_back();
+            outFile.open(fileName);
+            if (!outFile) cout << "Error: cannot create file" << endl;
+            else outFile << "> " << order << endl;
             }
-
             else if (order.find("MARKBOOKS;") == 0) {
-                // TODO 7: print "C:\\\\markbooks\\\\fileInput.ms" to cout and to outFile
+             // TODO 7: ...
+             cout << "C:\\\\markbooks\\\\fileInput.ms" << endl;
+             outFile << "C:\\\\markbooks\\\\fileInput.ms" << endl;
             }
-
             else if (order.find("MARKSHEETS;") == 0) {
-                // TODO 8: print sheet.name to cout and to outFile
+           // TODO 8: ...
+              cout << sheet.name << endl;
+             outFile << sheet.name << endl;
             }
-
+        
             order.clear();
         }
     }
