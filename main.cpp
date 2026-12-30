@@ -11,7 +11,7 @@ struct Marksheet {
     vector<vector<string>> rows;    // one list of values per student
 };
 
-void printMarksheet(const Marksheet& sheet, const string& sheetName, ofstream& outFile) 
+void printMarksheet(const Marksheet& sheet, const string& sheetName, ofstream& outFile) {
     // error handling: check if marksheet exists and name matches
     if (sheet.name.empty() || sheet.name != sheetName) {
         cout << "Error: Marksheet '" << sheetName << "' not found." << endl;
@@ -54,6 +54,7 @@ void printMarksheet(const Marksheet& sheet, const string& sheetName, ofstream& o
         if (outFile.is_open()) outFile << endl; 
     
     }
+}
 
 int main() {
     ifstream inFile("fileInput.ms");
@@ -66,6 +67,7 @@ int main() {
     string line;
     string order ; //collect whole order
     Marksheet sheet;                // the table itself
+    ofstream outFile;               // output file
 
     while (getline(inFile, line)) {
         line.erase(line.find_last_not_of(" \r\t") + 1);
@@ -76,8 +78,10 @@ int main() {
 
         if (order.empty()) {       // nothing collected yet = first line
             cout << "> ";
+            // TODO 1: if outFile is open, write "> " to outFile
         }
         cout << line << endl;
+        // TODO 2: if outFile is open, write line to outFile
 
         order += line;            // add this line to the order
 
@@ -148,15 +152,18 @@ int main() {
             }
 
             else if (order.find("CREATE FILE ") == 0) {
-                cout << "[found CREATE FILE]" << endl;
+                // TODO 3: get the file name using order.substr(12)
+                // TODO 4: remove the semicolon using pop_back()
+                // TODO 5: open outFile with that name
+                // TODO 6: if it did not open, print an error; else write "> " and order to outFile
             }
 
             else if (order.find("MARKBOOKS;") == 0) {
-                cout << "[found MARKBOOKS]" << endl;
+                // TODO 7: print "C:\\\\markbooks\\\\fileInput.ms" to cout and to outFile
             }
 
             else if (order.find("MARKSHEETS;") == 0) {
-                cout << "[found MARKSHEETS]" << endl;
+                // TODO 8: print sheet.name to cout and to outFile
             }
 
             order.clear();
